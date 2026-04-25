@@ -1,0 +1,248 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource/geist/400.css';
+@import '@fontsource/geist/500.css';
+@import '@fontsource/geist/600.css';
+@import '@fontsource/geist/700.css';
+@import '@fontsource/geist-mono/400.css';
+@import '@fontsource/geist-mono/500.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ps-bg-wood: #c9a878;
+    --ps-bg-wood-deep: #b8945f;
+    --ps-bg-walnut: #8b6b47;
+    --ps-bg-walnut-deep: #6e5235;
+    --ps-ink: #2a2722;
+    --ps-ink-soft: #4a4239;
+    --ps-ink-mute: #7a6e5e;
+    --ps-ink-fade: #a89680;
+    --ps-paper: #ede6d8;
+    --ps-paper-soft: #e3d9c4;
+    --ps-paper-shade: #d4c5a5;
+    --ps-paper-translucent: rgba(255, 248, 232, 0.72);
+    --paint-gold: #b08842;
+    --paint-gold-soft: #d4a961;
+    --paint-gold-deep: #8a6a2f;
+    --paint-gold-faint: #c9b896;
+    --ps-rule: rgba(42, 39, 34, 0.12);
+    --ps-rule-soft: rgba(42, 39, 34, 0.08);
+    --ps-shadow-warm: 0 8px 18px rgba(60, 40, 20, 0.18);
+    --ps-shadow-lift: 0 14px 28px rgba(60, 40, 20, 0.28);
+
+    /* Bobr (ported from tangle — Studio of Three mascot). */
+    --bobr-body: #e3c783;
+    --bobr-depth: #c39a3e;
+    --bobr-cheek: #c46a47;
+    --bobr-outline: #2a2722;
+    --bobr-belly: #f3e5be;
+    --bobr-tail: #8b6b1e;
+    --clay-500: #c46a47;
+    --clay-600: #a84a2a;
+    --ochre-600: #a9842b;
+    --ochre-700: #8b6b1e;
+    --sage-600: #5e7f59;
+    --paper-100: #faf6f0;
+    --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+
+  .dark {
+    --ps-bg-wood: #2d211a;
+    --ps-bg-wood-deep: #231914;
+    --ps-bg-walnut: #1a120d;
+    --ps-bg-walnut-deep: #110a07;
+    --ps-ink: #ede6d8;
+    --ps-ink-soft: #d2c8b4;
+    --ps-ink-mute: #a89680;
+    --ps-ink-fade: #7a6e5e;
+    --ps-paper: #3a2e24;
+    --ps-paper-soft: #2f241c;
+    --ps-paper-shade: #271e18;
+    --ps-paper-translucent: rgba(20, 12, 6, 0.65);
+    --paint-gold: #d4a961;
+    --paint-gold-soft: #e6c786;
+    --paint-gold-deep: #a8813b;
+    --paint-gold-faint: #6e665e;
+    --ps-rule: rgba(237, 230, 216, 0.12);
+    --ps-rule-soft: rgba(237, 230, 216, 0.08);
+    --bobr-outline: #d2c8b4;
+    --paper-100: #3a2e24;
+  }
+
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+
+  body {
+    font-family: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    color: var(--ps-ink);
+    background-color: #1a120d;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    line-height: 1.5;
+    overscroll-behavior: none;
+    overflow-x: hidden;
+    letter-spacing: -0.005em;
+  }
+
+  #root { min-height: 100vh; }
+
+  /* Mobile-width app frame. On desktop, centers the game in a ~430px column
+     with a warm shadow so the portrait aspect reads clearly. On mobile, the
+     frame just fills the viewport. */
+  .ps-app-frame {
+    position: relative;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    background-color: var(--ps-bg-wood);
+    overflow: hidden;
+  }
+
+  @media (min-width: 500px) {
+    .ps-app-frame {
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 220, 180, 0.04);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Apply directly to each screen's <main> so every in-flow element sits on
+     top naturally — no z-index games with an absolute-positioned overlay. */
+  .workbench-surface {
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 10%, rgba(255, 230, 190, 0.22), transparent 60%),
+      radial-gradient(ellipse 70% 60% at 85% 90%, rgba(80, 50, 20, 0.18), transparent 65%),
+      repeating-linear-gradient(92deg, rgba(120, 80, 40, 0.06) 0px, rgba(120, 80, 40, 0.06) 1px, transparent 1px, transparent 7px),
+      repeating-linear-gradient(88deg, rgba(80, 50, 20, 0.04) 0px, rgba(80, 50, 20, 0.04) 2px, transparent 2px, transparent 19px),
+      linear-gradient(170deg, var(--ps-bg-wood) 0%, var(--ps-bg-wood-deep) 100%);
+  }
+
+  .dark .workbench-surface {
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 10%, rgba(255, 200, 140, 0.08), transparent 60%),
+      radial-gradient(ellipse 70% 60% at 85% 90%, rgba(0, 0, 0, 0.35), transparent 65%),
+      repeating-linear-gradient(92deg, rgba(20, 10, 5, 0.18) 0px, rgba(20, 10, 5, 0.18) 1px, transparent 1px, transparent 7px),
+      linear-gradient(170deg, #2d211a 0%, #1c140f 100%);
+  }
+
+  .paper-card {
+    background: var(--ps-paper);
+    border-radius: 16px;
+    box-shadow: var(--ps-shadow-warm);
+  }
+}
+
+@layer utilities {
+  .pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+  .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .pl-safe { padding-left: max(0.75rem, env(safe-area-inset-left)); }
+  .pr-safe { padding-right: max(0.75rem, env(safe-area-inset-right)); }
+  .px-safe {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+  .py-safe {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes paintcan-shake-kf {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+.paintcan-shake { animation: paintcan-shake-kf 220ms ease-in-out; }
+
+@keyframes paintcan-pulse-ring-kf {
+  0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.9; }
+  50% { transform: translate(-50%, -50%) scale(1.08); opacity: 0.5; }
+  100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.9; }
+}
+.paintcan-pulse-ring { animation: paintcan-pulse-ring-kf 2200ms ease-in-out infinite; }
+
+@keyframes paintcan-celebrate-kf {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.paintcan-celebrate { animation: paintcan-celebrate-kf 620ms ease-out both; }
+
+@keyframes ps-modal-rise-kf {
+  from { transform: translateY(32px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.ps-modal-rise { animation: ps-modal-rise-kf 320ms ease-out both; }
+
+@keyframes ps-pulse-play-kf {
+  0%, 100% { transform: translateY(0); box-shadow: 0 8px 18px rgba(30,15,5,0.3); }
+  50% { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(30,15,5,0.35); }
+}
+.ps-pulse-play { animation: ps-pulse-play-kf 2600ms ease-in-out infinite; }
+
+@keyframes ps-arrow-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ps-caption-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ps-gold-wash-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ps-tile-pulse {
+  0%, 100% { box-shadow: 0 4px 10px rgba(60,40,20,0.15), 0 0 0 4px rgba(212,169,97,0.18); }
+  50% { box-shadow: 0 4px 12px rgba(60,40,20,0.18), 0 0 0 6px rgba(212,169,97,0.24); }
+}
+
+/* Bobr mascot animations — ported from tangle. */
+@keyframes bvrBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
+}
+@keyframes bvrBlink {
+  0%, 45%, 49%, 95%, 100% { transform: scaleY(1); }
+  47%, 97% { transform: scaleY(0.05); }
+}
+@keyframes bvrSettle {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.06, 0.94); }
+  60% { transform: scale(0.97, 1.03); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes bvrSlap {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-2deg); }
+  75% { transform: rotate(2deg); }
+}
+@keyframes bvrExcl {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  30% { opacity: 1; transform: translate(var(--tx, -22px), -34px) scale(1.15); }
+  100% { opacity: 0; transform: translate(var(--tx, -22px), -50px) scale(1); }
+}
+@keyframes homeBeaverHop {
+  0% { transform: translateY(40px); opacity: 0; }
+  60% { transform: translateY(-6px); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes scarfWiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}

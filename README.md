@@ -1,0 +1,146 @@
+# PaintSort
+
+A calm color-sort puzzle in a warm-workshop skin. 200 hand-curated levels, a daily puzzle, no timers, no forced ads.
+
+Third game in the Studio of Three lineup (after Grid and Tangle).
+
+## Stack
+
+Phaser 4 · React 19 · TypeScript strict · Vite 6 · Tailwind 3 · Vitest 3 · Playwright · Capacitor 8.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server on :8080 |
+| `npm run build` | Typecheck + production build |
+| `npm run test` | Unit tests (vitest) |
+| `npm run test:e2e` | Playwright smoke |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm run generate-levels` | Regenerate `src/game/domain/levels.generated.ts` (200 levels) |
+| `npm run cap:sync` | Build + `npx cap sync` |
+
+## Design differentiators (don't compromise)
+
+1. **No timer mode.** Ever.
+2. **No forced ads in session 1.** Zero ads until the second app open.
+3. **No coin economy.** Rewarded ads grant gameplay value directly.
+4. **Savor-the-solve moment.** 1.5s hold after the solve before the modal rises.
+5. **Replay completed levels.** Level select shows all completed levels with stars.
+6. **Generous undo.** Unlimited undo within a level, free.
+7. **Portrait only.** No rotation.
+
+## Architecture (per-folder)
+
+```
+src/
+  game/
+    domain/                    # Pure TS — no Phaser, no React, no DOM
+      types.ts                 # CanState, LevelState, Move, Level, LevelProgress
+      palette.ts               # 12 warm paint colors + colorblind patterns
+      rng.ts                   # mulberry32 + helpers
+      rules.ts                 # topColor/topRun/canPour/applyPour/isSolved/undoMove
+      solver.ts                # BFS with canonical-state transposition table
+      stars.ts                 # Move count → star rating
+      tiers.ts                 # Difficulty curve: Workshop→Studio→Attic→Cellar→Atelier
+      daily.ts                 # Deterministic daily puzzle (date-seeded)
+      generator.ts             # Random-shuffle scramble + solver verification
+      levels.generated.ts      # 200 levels emitted at build time (do not edit)
+      levels.ts                # Runtime lookup
+    scenes/
+      BootScene.ts             # Waits for fonts, starts Workbench
+      WorkbenchScene.ts        # Wood-grain backdrop + pour-arc particles
+    rendering/tokens.ts        # Shared color/layout tokens
+    EventBus.ts                # Typed hand-rolled emitter
+    main.ts                    # Phaser config + startGame()
+  storage/
+    persistence.ts             # safeGet/safeSet/loadJson/saveJson
+    gameState.ts               # paintsort:state:v1 (level progress + daily + streak)
+    ads.ts                     # Dev-stub AdProvider
+  telemetry/
+    analytics.ts               # Dev noop
+    crash.ts                   # Dev noop
+  platform/
+    native.ts                  # Capacitor bootstrap (status bar, orientation, splash)
+    share.ts                   # Share wrapper
+  ui/
+    App.tsx                    # Screen router
+    components/
+      PaintCan.tsx             # Layered SVG can (metal gradients, meniscus, label)
+      PatternGlyph.tsx         # 12 colorblind patterns
+      HDIcon.tsx               # Hand-drawn icon set
+      Header.tsx, IconButton
+      LevelCompleteModal.tsx
+      OnboardingOverlay.tsx
+      StarRow.tsx, Wordmark.tsx, MonoLabel.tsx, StreakBadge.tsx
+      ErrorBoundary.tsx
+    hooks/
+      useGameState.ts          # Persistent game state + actions
+      usePourSession.ts        # Per-level mutable state (pour/undo/reset/solved)
+    screens/
+      MainMenu.tsx
+      PlayScreen.tsx
+      LevelSelect.tsx
+      Settings.tsx
+      DailyCalendar.tsx
+      DailyPlay.tsx
+      TierAdvance.tsx
+  styles/globals.css           # Workshop tokens (light + dark), animations, safe-area
+```
+
+### Layering rules
+
+- `domain/` is pure. No Phaser, no React, no DOM, no localStorage, no network. Fully deterministic.
+- `storage/` wraps side-effects. Depends on `domain/` for types.
+- `game/` (Phaser) renders the workbench backdrop and pour-arc particles.
+- `ui/` (React) renders cans, chrome, and handles input. React owns state; Phaser reads via `EventBus`.
+
+## Pour rules
+
+- Tap a can to pick it up (lifts 12px, warm glow).
+- Tap another can to pour the top color; only the consecutive same-colored top layers pour, only into an empty can or one with the same top color.
+- Tap the selected can to deselect.
+- Invalid pour → shake.
+- Solved = every non-empty can is monochrome-full.
+
+## Difficulty curve
+
+| Tier | Levels | Cans | Colors | Target pours |
+|---|---|---|---|---|
+| Workshop | 1–40 | 4 | 2 | 2–5 |
+| Studio | 41–80 | 6 | 4 | 6–10 |
+| The Attic | 81–120 | 8 | 6 | 10–16 |
+| The Cellar | 121–160 | 11 | 9 | 16–24 |
+| Atelier | 161–200 | 14 | 12 | 24–34 |
+
+Levels 1–15 are warm-up levels — trivially solvable in 2–5 moves.
+
+## Level generation
+
+`npm run generate-levels` writes `src/game/domain/levels.generated.ts` via `scripts/generate-levels.ts`. Each level is generated by:
+
+1. Distributing paint units uniformly at random across capacity-sized cans.
+2. Adding the tier's empty cans.
+3. Shuffling can positions (deterministic per seed).
+4. Running BFS to verify solvability and compute `optimalMoves`.
+5. When the solver exceeds the depth budget for late-game levels, using a generous heuristic upper bound for star thresholds.
+
+Every level is deterministic from its ID — level N is identical for every player forever.
+
+## Swapping stubs for production
+
+| Stub | Swap for |
+|---|---|
+| `telemetry/analytics.ts` noop | Real provider — install via `setAnalyticsProvider()` before `initAnalytics()` in `main.tsx` |
+| `telemetry/crash.ts` noop | Real reporter via `setCrashReporter()` |
+| `storage/ads.ts` `DevStubAdProvider` | `npm install @capacitor-community/admob`, branch on `Capacitor.isNativePlatform()` in `selectProvider()` |
+
+## Out of scope for v0.1
+
+- Real ad/analytics/crash SDKs
+- Backend, accounts, leaderboards
+- Haptics/sound implementation (toggles are stubs)
+- Localization (single-string English)
+- Ad-free IAP
+- Custom themes / cosmetics

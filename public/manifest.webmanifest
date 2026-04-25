@@ -1,0 +1,20 @@
+{
+  "name": "PaintSort",
+  "short_name": "PaintSort",
+  "description": "A calm color-sort puzzle. No timers. No forced ads.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c9a878",
+  "theme_color": "#c9a878",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
